@@ -1,4 +1,4 @@
-import {ajax} from "ian-framework-fe";
+import {requestApiJson} from "ian-framework-frontend";
 
 export interface LogEventsListEvent {
     [field: string]: unknown;
@@ -26,6 +26,6 @@ export interface LogEventsListResponse {
     events: LogEventsListEvent[];
 }
 
-export function logEventsListAjax(request: LogEventsListRequest): Promise<LogEventsListResponse> {
-    return ajax("/log/events", "GET", request);
+export function logEventsListRequest(request: LogEventsListRequest): Promise<LogEventsListResponse> {
+    return requestApiJson("/log/events", "GET", request);
 }

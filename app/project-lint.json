@@ -1,0 +1,9 @@
+{
+  "ruleset": "application",
+  "frontend": {
+    "packagePaths": ["frontend"]
+  },
+  "backend": {
+    "packagePaths": ["backend"]
+  }
+}

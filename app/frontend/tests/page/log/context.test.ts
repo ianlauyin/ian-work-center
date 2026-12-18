@@ -9,16 +9,16 @@ const fake = vi.hoisted(() => ({
     events: [] as unknown[],
 }));
 
-vi.mock("util/ajax/api/log/servers/list", () => ({
-    logServersListAjax: (): Promise<string[]> => Promise.resolve(["s1", "s2"]),
+vi.mock("api/services/log/servers/list", () => ({
+    logServersListRequest: (): Promise<string[]> => Promise.resolve(["s1", "s2"]),
 }));
 
-vi.mock("util/ajax/api/log/apps/list", () => ({
-    logAppsListAjax: (request: {server: string}): Promise<string[]> => (fake.fail ? Promise.reject(new Error("db down")) : Promise.resolve([`${request.server}-a`, `${request.server}-b`])),
+vi.mock("api/services/log/apps/list", () => ({
+    logAppsListRequest: (request: {server: string}): Promise<string[]> => (fake.fail ? Promise.reject(new Error("db down")) : Promise.resolve([`${request.server}-a`, `${request.server}-b`])),
 }));
 
-vi.mock("util/ajax/api/log/events/list", () => ({
-    logEventsListAjax: (request: {server: string; app: string}): Promise<unknown> => {
+vi.mock("api/services/log/events/list", () => ({
+    logEventsListRequest: (request: {server: string; app: string}): Promise<unknown> => {
         fake.requests.push(request);
         fake.opened.push({server: request.server, app: request.app});
         return Promise.resolve({total: fake.total, events: fake.events});

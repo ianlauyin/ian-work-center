@@ -1,4 +1,4 @@
-import type {LogEventsListEvent} from "util/ajax/api/log/events/list";
+import type {LogEventsListEvent} from "api/services/log/events/list";
 
 export type Event = LogEventsListEvent;
 

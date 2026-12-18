@@ -9,13 +9,13 @@
         "typecheck": "tsc -p tsconfig.json",
         "test": "vitest run",
         "format": "biome format",
-        "lint": "biome check && ian-lint fe ..",
+        "lint": "biome check && ian-project-lint frontend ..",
         "check": "pnpm format && pnpm typecheck && pnpm test && pnpm lint"
     },
     "dependencies": {
         "@solidjs/router": "^2.0.0",
         "@solidjs/web": "^2.0.0",
-        "ian-framework-fe": "github:ianlauyin/ian-framework#path:/framework_fe",
+        "ian-framework-frontend": "github:ianlauyin/ian-framework#862884d1370d11229e3ed1b9830ef1c08504bf0f&path:/frontend",
         "solid-js": "^2.0.0"
     },
     "devDependencies": {

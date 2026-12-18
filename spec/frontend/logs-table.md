@@ -5,3 +5,4 @@
 - A click on a column name sorts by that column from the smallest value, and the next click reverses the sequence. `context` and `extra` do not sort.
 - A filter on a field replaces the filter on the same field.
 - A new sort, a new filter, and a new app open page 1 and keep the sort and the filters.
+- The table uses the framework to format date values in Hong Kong time and shows them to the nearest second without a time zone suffix.

@@ -1,4 +1,4 @@
-import {ajax} from "ian-framework-fe";
+import {requestApiJson} from "ian-framework-frontend";
 
 export interface TodoCardsListCard {
     title: string;
@@ -12,6 +12,6 @@ export interface TodoCardsListResponse {
     reviewing: TodoCardsListCard[];
 }
 
-export function todoCardsListAjax(): Promise<TodoCardsListResponse> {
-    return ajax("/todo/cards", "GET");
+export function todoCardsListRequest(): Promise<TodoCardsListResponse> {
+    return requestApiJson("/todo/cards", "GET");
 }

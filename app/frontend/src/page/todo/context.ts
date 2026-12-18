@@ -1,7 +1,7 @@
-import {PageContext} from "ian-framework-fe";
+import {todoCardsListRequest} from "api/services/todo/cards/list";
+import {todoCardsReplaceRequest} from "api/services/todo/cards/replace";
+import {PageController} from "ian-framework-frontend";
 import {flush} from "solid-js";
-import {todoCardsListAjax} from "util/ajax/api/todo/cards/list";
-import {todoCardsReplaceAjax} from "util/ajax/api/todo/cards/replace";
 import {reason} from "util/error";
 import type {TodoLists} from "util/todo";
 import type {Card, Section, TodoEdit, TodoPageStore} from "./type";
@@ -21,8 +21,8 @@ const initialState: TodoPageStore = {
     editing: null,
 };
 
-export class TodoPageContext extends PageContext<TodoPageStore> {
-    protected readonly name = "todo";
+export class TodoPageContext extends PageController<TodoPageStore> {
+    protected readonly logName = "todo";
     private readonly setStore = this.setState;
 
     constructor() {
@@ -31,7 +31,7 @@ export class TodoPageContext extends PageContext<TodoPageStore> {
 
     async load(): Promise<void> {
         try {
-            const data = await todoCardsListAjax();
+            const data = await todoCardsListRequest();
             this.setStore(state => {
                 state.lists = data;
             });
@@ -103,7 +103,7 @@ export class TodoPageContext extends PageContext<TodoPageStore> {
 
     private async save(next: TodoLists): Promise<void> {
         try {
-            await todoCardsReplaceAjax(next);
+            await todoCardsReplaceRequest(next);
             this.setStore(state => {
                 state.lists = next;
             });

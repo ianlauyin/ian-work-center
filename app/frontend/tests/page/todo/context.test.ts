@@ -8,12 +8,12 @@ const fake = vi.hoisted(() => ({
     saves: [] as unknown[],
 }));
 
-vi.mock("util/ajax/api/todo/cards/list", () => ({
-    todoCardsListAjax: (): Promise<unknown> => (fake.failLoad ? Promise.reject(new Error("db down")) : Promise.resolve(fake.saved)),
+vi.mock("api/services/todo/cards/list", () => ({
+    todoCardsListRequest: (): Promise<unknown> => (fake.failLoad ? Promise.reject(new Error("db down")) : Promise.resolve(fake.saved)),
 }));
 
-vi.mock("util/ajax/api/todo/cards/replace", () => ({
-    todoCardsReplaceAjax: (request: unknown): Promise<null> => {
+vi.mock("api/services/todo/cards/replace", () => ({
+    todoCardsReplaceRequest: (request: unknown): Promise<null> => {
         if (fake.failSave) {
             return Promise.reject(new Error("db down"));
         }

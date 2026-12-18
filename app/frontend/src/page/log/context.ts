@@ -1,8 +1,8 @@
-import {PageContext} from "ian-framework-fe";
+import {logAppsListRequest} from "api/services/log/apps/list";
+import {logEventsListRequest} from "api/services/log/events/list";
+import {logServersListRequest} from "api/services/log/servers/list";
+import {PageController} from "ian-framework-frontend";
 import {flush} from "solid-js";
-import {logAppsListAjax} from "util/ajax/api/log/apps/list";
-import {logEventsListAjax} from "util/ajax/api/log/events/list";
-import {logServersListAjax} from "util/ajax/api/log/servers/list";
 import {reason} from "util/error";
 import type {LogPageStore} from "./type";
 
@@ -25,8 +25,8 @@ type Stale = () => boolean;
 
 export const PAGE_SIZE = 100;
 
-export class LogPageContext extends PageContext<LogPageStore> {
-    protected readonly name = "log";
+export class LogPageContext extends PageController<LogPageStore> {
+    protected readonly logName = "log";
     readonly store = this.state;
     private readonly setStore = this.setState;
     private request = 0;
@@ -37,7 +37,7 @@ export class LogPageContext extends PageContext<LogPageStore> {
 
     load(): Promise<void> {
         return this.run(async stale => {
-            const servers = await logServersListAjax();
+            const servers = await logServersListRequest();
             if (stale()) {
                 return;
             }
@@ -122,7 +122,7 @@ export class LogPageContext extends PageContext<LogPageStore> {
         if (!server) {
             return;
         }
-        const apps = await logAppsListAjax({server});
+        const apps = await logAppsListRequest({server});
         if (stale()) {
             return;
         }
@@ -147,7 +147,7 @@ export class LogPageContext extends PageContext<LogPageStore> {
             return;
         }
         const {server, sort, desc, filters} = this.store;
-        const result = await logEventsListAjax({server, app, page, sort, desc, filters: JSON.stringify(filters)});
+        const result = await logEventsListRequest({server, app, page, sort, desc, filters: JSON.stringify(filters)});
         if (stale()) {
             return;
         }

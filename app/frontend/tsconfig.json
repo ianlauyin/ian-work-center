@@ -13,6 +13,7 @@
         "types": ["vite/client", "node"],
         "verbatimModuleSyntax": true,
         "paths": {
+            "api/*": ["./src/api/*"],
             "component/*": ["./src/component/*"],
             "util/*": ["./src/util/*"],
             "module/*": ["./src/module/*"],

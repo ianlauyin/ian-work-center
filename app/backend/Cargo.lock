@@ -710,15 +710,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "ian-framework-rs"
+name = "ian-framework-backend"
 version = "0.1.0"
-source = "git+https://github.com/ianlauyin/ian-framework#c56aadd37702d4788f9de98973ace08fa4639068"
+source = "git+https://github.com/ianlauyin/ian-framework?rev=862884d1370d11229e3ed1b9830ef1c08504bf0f#862884d1370d11229e3ed1b9830ef1c08504bf0f"
 dependencies = [
  "axum",
  "chrono",
  "getrandom 0.4.3",
  "hex",
  "http-body-util",
+ "ian-framework-backend-derive",
  "regex",
  "reqwest",
  "serde",
@@ -731,11 +732,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "ian-framework-backend-derive"
+version = "0.1.0"
+source = "git+https://github.com/ianlauyin/ian-framework?rev=862884d1370d11229e3ed1b9830ef1c08504bf0f#862884d1370d11229e3ed1b9830ef1c08504bf0f"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.6",
+]
+
+[[package]]
 name = "ian-work-center"
 version = "0.1.0"
 dependencies = [
  "axum",
- "ian-framework-rs",
+ "ian-framework-backend",
  "serde",
  "serde_json",
  "sqlx",

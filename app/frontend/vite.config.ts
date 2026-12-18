@@ -7,6 +7,7 @@ export default defineConfig({
     plugins: [solid()],
     resolve: {
         alias: [
+            {find: "api/", replacement: fileURLToPath(new URL("./src/api/", import.meta.url))},
             {find: "component/", replacement: fileURLToPath(new URL("./src/component/", import.meta.url))},
             {find: "util/", replacement: fileURLToPath(new URL("./src/util/", import.meta.url))},
             {find: "module/", replacement: fileURLToPath(new URL("./src/module/", import.meta.url))},
@@ -21,7 +22,7 @@ export default defineConfig({
         environment: "node",
     },
     optimizeDeps: {
-        exclude: ["ian-framework-fe"],
+        exclude: ["ian-framework-frontend"],
     },
     server: {
         host: "127.0.0.1",

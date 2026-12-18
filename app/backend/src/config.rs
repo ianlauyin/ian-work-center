@@ -1,10 +1,10 @@
-use ian_framework_rs::env;
-use ian_framework_rs::exception::Exception;
+use ian_framework_backend::app_error::AppError;
+use ian_framework_backend::env;
 
 use crate::env::HOME;
 
-pub(crate) fn home() -> Result<String, Exception> {
-    env::required(HOME)
+pub(crate) fn home() -> Result<String, AppError> {
+    env::read_required(HOME)
 }
 
 pub(crate) fn env_file_value(text: &str, name: &str) -> Option<String> {

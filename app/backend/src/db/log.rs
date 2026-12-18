@@ -9,9 +9,9 @@ use sqlx::PgPool;
 use sqlx::postgres::PgConnectOptions;
 use sqlx::postgres::PgPoolOptions;
 
-use ian_framework_rs::exception;
-use ian_framework_rs::exception::Exception;
-use ian_framework_rs::http::error_code;
+use ian_framework_backend::app_error;
+use ian_framework_backend::app_error::AppError;
+use ian_framework_backend::http::error_response;
 
 use crate::config;
 use crate::env::ENV_FILE;
@@ -45,7 +45,7 @@ pub(crate) struct Filter {
 
 pub(crate) struct LogServer {
     pub(crate) name: String,
-    pub(crate) pool: Result<PgPool, Exception>,
+    pub(crate) pool: Result<PgPool, AppError>,
 }
 
 pub(crate) fn servers() -> Vec<LogServer> {
@@ -64,8 +64,8 @@ pub(crate) fn servers() -> Vec<LogServer> {
         .collect()
 }
 
-pub(crate) fn pool(db: &str, env: &str) -> Result<PgPool, Exception> {
-    let bad = |message: String| exception!(code = error_code::BAD_GATEWAY, message);
+pub(crate) fn pool(db: &str, env: &str) -> Result<PgPool, AppError> {
+    let bad = |message: String| app_error!(code = error_response::BAD_GATEWAY, message);
     let name = db
         .strip_prefix("env:")
         .ok_or_else(|| bad("the db in conf/log-servers.json is not env:NAME".to_owned()))?;
@@ -80,16 +80,16 @@ pub(crate) fn pool(db: &str, env: &str) -> Result<PgPool, Exception> {
         .connect_lazy_with(options))
 }
 
-pub(crate) async fn apps(servers: &[LogServer], server: &str) -> Result<Vec<String>, Exception> {
+pub(crate) async fn apps(servers: &[LogServer], server: &str) -> Result<Vec<String>, AppError> {
     sqlx::query_scalar(APPS)
         .fetch_all(pool_of(servers, server)?)
         .await
         .map_err(db_failed)
 }
 
-pub(crate) async fn events(servers: &[LogServer], query: &EventQuery) -> Result<String, Exception> {
+pub(crate) async fn events(servers: &[LogServer], query: &EventQuery) -> Result<String, AppError> {
     let filters: Vec<Filter> = serde_json::from_str(&query.filters)
-        .map_err(|_err| exception!(code = error_code::BAD_REQUEST, "bad filters"))?;
+        .map_err(|_err| app_error!(code = error_response::BAD_REQUEST, "bad filters"))?;
     let (sql, binds) = events_sql(query, &filters)?;
     let mut statement = sqlx::query_scalar(AssertSqlSafe(sql)).bind(&query.app);
     for bind in binds {
@@ -104,8 +104,8 @@ pub(crate) async fn events(servers: &[LogServer], query: &EventQuery) -> Result<
 pub(crate) fn events_sql<'a>(
     query: &EventQuery,
     filters: &'a [Filter],
-) -> Result<(String, Vec<&'a str>), Exception> {
-    let bad = |message: &str| exception!(code = error_code::BAD_REQUEST, message);
+) -> Result<(String, Vec<&'a str>), AppError> {
+    let bad = |message: &str| app_error!(code = error_response::BAD_REQUEST, message);
     if query.page < 1 {
         return Err(bad("bad page"));
     }
@@ -148,19 +148,19 @@ pub(crate) fn events_sql<'a>(
     ))
 }
 
-fn pool_of<'a>(servers: &'a [LogServer], server: &str) -> Result<&'a PgPool, Exception> {
+fn pool_of<'a>(servers: &'a [LogServer], server: &str) -> Result<&'a PgPool, AppError> {
     servers
         .iter()
         .find(|item| item.name == server)
-        .ok_or_else(|| exception!(code = error_code::BAD_REQUEST, "unknown log server"))?
+        .ok_or_else(|| app_error!(code = error_response::BAD_REQUEST, "unknown log server"))?
         .pool
         .as_ref()
-        .map_err(|e| exception!(code = error_code::BAD_GATEWAY, e.message()))
+        .map_err(|e| app_error!(code = error_response::BAD_GATEWAY, e.message()))
 }
 
-fn db_failed(err: sqlx::Error) -> Exception {
-    exception!(
-        code = error_code::BAD_GATEWAY,
+fn db_failed(err: sqlx::Error) -> AppError {
+    app_error!(
+        code = error_response::BAD_GATEWAY,
         format!("database failed: {err}")
     )
 }

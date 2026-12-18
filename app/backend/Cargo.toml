@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-ian-framework-rs = { git = "https://github.com/ianlauyin/ian-framework" }
+ian-framework-backend = { git = "https://github.com/ianlauyin/ian-framework", rev = "862884d1370d11229e3ed1b9830ef1c08504bf0f" }
 axum = "0.8"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 serde = { version = "1", features = ["derive"] }

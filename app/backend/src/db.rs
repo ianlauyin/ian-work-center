@@ -5,9 +5,9 @@ use sqlx::SqlitePool;
 use sqlx::sqlite::SqliteConnectOptions;
 use sqlx::sqlite::SqlitePoolOptions;
 
-use ian_framework_rs::exception;
-use ian_framework_rs::exception::Exception;
-use ian_framework_rs::http::error_code;
+use ian_framework_backend::app_error;
+use ian_framework_backend::app_error::AppError;
+use ian_framework_backend::http::error_response;
 
 const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS todo (section TEXT NOT NULL, position INTEGER NOT NULL, title TEXT NOT NULL, detail TEXT NOT NULL, deadline TEXT NOT NULL, PRIMARY KEY (section, position));";
 
@@ -17,7 +17,7 @@ pub(crate) struct Db {
 }
 
 impl Db {
-    pub(crate) async fn open(path: &str) -> Result<Self, Exception> {
+    pub(crate) async fn open(path: &str) -> Result<Self, AppError> {
         let options = if path == ":memory:" {
             SqliteConnectOptions::new().in_memory(true)
         } else {
@@ -32,14 +32,14 @@ impl Db {
             .connect_with(options)
             .await
             .map_err(|e| {
-                exception!(
-                    code = error_code::INTERNAL_ERROR,
+                app_error!(
+                    code = error_response::INTERNAL_ERROR,
                     format!("failed to open {path}: {e}")
                 )
             })?;
         sqlx::raw_sql(SCHEMA).execute(&pool).await.map_err(|e| {
-            exception!(
-                code = error_code::INTERNAL_ERROR,
+            app_error!(
+                code = error_response::INTERNAL_ERROR,
                 format!("failed to create the tables: {e}")
             )
         })?;

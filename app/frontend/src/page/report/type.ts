@@ -1,4 +1,4 @@
-import type {ReportReposListResponse} from "util/ajax/api/report/repos/list";
+import type {ReportReposListResponse} from "api/services/report/repos/list";
 
 export type Repo = ReportReposListResponse;
 

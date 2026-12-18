@@ -1,6 +1,6 @@
-import {PageContext} from "ian-framework-fe";
+import {reportReposListRequest} from "api/services/report/repos/list";
+import {PageController} from "ian-framework-frontend";
 import {flush} from "solid-js";
-import {reportReposListAjax} from "util/ajax/api/report/repos/list";
 import {reason} from "util/error";
 import type {Repo, ReportPageStore} from "./type";
 
@@ -22,8 +22,8 @@ const settle = (state: ReportPageStore): void => {
     }
 };
 
-export class ReportPageContext extends PageContext<ReportPageStore> {
-    protected readonly name = "report";
+export class ReportPageContext extends PageController<ReportPageStore> {
+    protected readonly logName = "report";
     readonly store = this.state;
     private readonly setStore = this.setState;
 
@@ -37,7 +37,7 @@ export class ReportPageContext extends PageContext<ReportPageStore> {
         });
         flush();
         try {
-            const repos = await reportReposListAjax();
+            const repos = await reportReposListRequest();
             this.setStore(state => {
                 state.repos = repos;
                 state.message = repos.length > 0 ? "" : "No report folder.";

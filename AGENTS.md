@@ -41,4 +41,4 @@ The secrets are in `.env` at the workspace root. The values in a `.env` file are
 - After a refactor:
   1. Go to `app/backend/`.
   2. Run `cargo fmt`, `cargo test`, and `cargo clippy -- -D warnings`. Correct all the errors that they show.
-  3. Run `ian-lint be ..`. Correct all the errors that it shows.
+  3. Run `ian-project-lint backend ..`. Correct all the errors that it shows.
