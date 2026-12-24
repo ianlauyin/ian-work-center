@@ -8,7 +8,8 @@ pub(crate) mod router;
 mod tests;
 
 use std::fs;
-use std::io::{Write as _, stdout};
+use std::io::Write as _;
+use std::io::stdout;
 
 use tokio::net::TcpListener;
 
