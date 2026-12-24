@@ -25,18 +25,12 @@ pub(crate) struct ReportFile {
 }
 
 pub(crate) fn dirs() -> Vec<(String, String)> {
-    let projects: Value = fs::read_to_string(PROJECTS_FILE)
-        .ok()
-        .and_then(|text| serde_json::from_str(&text).ok())
-        .unwrap_or_default();
+    let projects: Value = fs::read_to_string(PROJECTS_FILE).ok().and_then(|text| serde_json::from_str(&text).ok()).unwrap_or_default();
     let home = config::home().unwrap_or_default();
     let mut out = vec![("ian-work-center".to_owned(), REPORT_DIR.to_owned())];
     for (name, project) in projects.as_object().into_iter().flatten() {
         let path = project["path"].as_str().unwrap_or_default();
-        out.push((
-            name.clone(),
-            format!("{}/report", path.replacen('~', &home, 1)),
-        ));
+        out.push((name.clone(), format!("{}/report", path.replacen('~', &home, 1))));
     }
     out
 }
@@ -45,10 +39,7 @@ pub(crate) fn repos() -> Vec<Repo> {
     dirs()
         .into_iter()
         .filter(|(_, dir)| Path::new(dir).is_dir())
-        .map(|(name, dir)| Repo {
-            name,
-            files: files(Path::new(&dir)),
-        })
+        .map(|(name, dir)| Repo { name, files: files(Path::new(&dir)) })
         .collect()
 }
 
@@ -80,9 +71,7 @@ fn files(root: &Path) -> Vec<ReportFile> {
             let _ = file.take(4096).read_to_end(&mut head);
             out.push(ReportFile {
                 path: format!("{}/{name}", folder.file_name().to_string_lossy()),
-                title: title(&String::from_utf8_lossy(&head))
-                    .unwrap_or_default()
-                    .to_owned(),
+                title: title(&String::from_utf8_lossy(&head)).unwrap_or_default().to_owned(),
                 updated,
             });
         }

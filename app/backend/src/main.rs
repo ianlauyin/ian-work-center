@@ -26,19 +26,11 @@ const ADDR: &str = "127.0.0.1:47322";
 
 #[tokio::main]
 async fn main() -> Result<(), Exception> {
-    fs::create_dir_all(DATA_DIR).map_err(|e| {
-        exception!(
-            code = error_code::INTERNAL_ERROR,
-            format!("failed to create {DATA_DIR}: {e}")
-        )
-    })?;
+    fs::create_dir_all(DATA_DIR).map_err(|e| exception!(code = error_code::INTERNAL_ERROR, format!("failed to create {DATA_DIR}: {e}")))?;
     let db = Db::open(&format!("{DATA_DIR}/app.db")).await?;
-    let listener = TcpListener::bind(ADDR).await.map_err(|e| {
-        exception!(
-            code = error_code::INTERNAL_ERROR,
-            format!("failed to bind {ADDR}: {e}")
-        )
-    })?;
+    let listener = TcpListener::bind(ADDR)
+        .await
+        .map_err(|e| exception!(code = error_code::INTERNAL_ERROR, format!("failed to bind {ADDR}: {e}")))?;
     let _ = writeln!(stdout(), "listening on http://{ADDR}");
     axum::serve(
         listener,
@@ -48,10 +40,5 @@ async fn main() -> Result<(), Exception> {
         }),
     )
     .await
-    .map_err(|e| {
-        exception!(
-            code = error_code::INTERNAL_ERROR,
-            format!("server failed: {e}")
-        )
-    })
+    .map_err(|e| exception!(code = error_code::INTERNAL_ERROR, format!("server failed: {e}")))
 }

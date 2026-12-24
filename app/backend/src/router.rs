@@ -16,12 +16,9 @@ use crate::router::state::AppState;
 pub(crate) fn router(state: AppState) -> Router {
     report::dirs()
         .into_iter()
-        .fold(
-            Router::new().nest("/api", api::api(state)),
-            |router, (repo, dir)| {
-                router.nest_service(&format!("/report-file/{repo}"), ServeDir::new(dir))
-            },
-        )
+        .fold(Router::new().nest("/api", api::api(state)), |router, (repo, dir)| {
+            router.nest_service(&format!("/report-file/{repo}"), ServeDir::new(dir))
+        })
         .merge(spa_router().layer(from_fn(middleware::security_headers)))
         .merge(version_router())
         .merge(health_router())

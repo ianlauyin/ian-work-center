@@ -40,10 +40,7 @@ async fn send(app: &Router, req: Request<Body>) -> (StatusCode, String) {
 }
 
 fn get(uri: &str) -> Request<Body> {
-    Request::get(uri)
-        .header("sec-fetch-site", "same-origin")
-        .body(Body::empty())
-        .unwrap()
+    Request::get(uri).header("sec-fetch-site", "same-origin").body(Body::empty()).unwrap()
 }
 
 fn put_json(body: &str) -> Request<Body> {
@@ -62,10 +59,7 @@ fn error_of(body: &str) -> Value {
 async fn health_returns_ok() {
     let (status, body) = send(&test_app().await, get("/health")).await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(
-        serde_json::from_str::<Value>(&body).unwrap(),
-        json!({ "ok": true })
-    );
+    assert_eq!(serde_json::from_str::<Value>(&body).unwrap(), json!({ "ok": true }));
 }
 
 #[tokio::test]
@@ -73,17 +67,8 @@ async fn replace_then_list_todo_cards() {
     let app = test_app().await;
     let (status, body) = send(&app, get("/api/todo/cards")).await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(
-        serde_json::from_str::<Value>(&body).unwrap(),
-        json!({ "pending": [], "ongoing": [], "reviewing": [] })
-    );
-    let saved = send(
-        &app,
-        put_json(
-            r#"{"pending":[{"title":"a","detail":"","deadline":"","x":1}],"ongoing":[],"reviewing":[]}"#,
-        ),
-    )
-    .await;
+    assert_eq!(serde_json::from_str::<Value>(&body).unwrap(), json!({ "pending": [], "ongoing": [], "reviewing": [] }));
+    let saved = send(&app, put_json(r#"{"pending":[{"title":"a","detail":"","deadline":"","x":1}],"ongoing":[],"reviewing":[]}"#)).await;
     assert_eq!(saved, (StatusCode::OK, "null".to_owned()));
     let (status, body) = send(&app, get("/api/todo/cards")).await;
     assert_eq!(status, StatusCode::OK);
@@ -110,11 +95,7 @@ async fn bad_requests_return_errors() {
     let (status, _) = send(&app, put_json(r#"{"pending":[]}"#)).await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
 
-    let (status, body) = send(
-        &app,
-        Request::get("/api/todo/cards").body(Body::empty()).unwrap(),
-    )
-    .await;
+    let (status, body) = send(&app, Request::get("/api/todo/cards").body(Body::empty()).unwrap()).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
     assert!(error_of(&body).is_string());
 }
@@ -130,10 +111,7 @@ async fn report_repos_returns_a_list() {
 async fn log_servers_returns_each_name() {
     let (status, body) = send(&test_app().await, get("/api/log/servers")).await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(
-        serde_json::from_str::<Value>(&body).unwrap(),
-        json!(["a", "b"])
-    );
+    assert_eq!(serde_json::from_str::<Value>(&body).unwrap(), json!(["a", "b"]));
 }
 
 #[tokio::test]

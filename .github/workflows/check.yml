@@ -15,7 +15,7 @@ jobs:
         with:
           workspaces: app/backend
       - uses: ianlauyin/ian-framework/.github/actions/install-lint@main
-      - run: cargo fmt --check
+      - run: cargo fmt --check -- --config imports_granularity=Item
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
       - run: ian-lint be ..

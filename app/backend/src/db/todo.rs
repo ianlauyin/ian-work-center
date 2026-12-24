@@ -22,18 +22,13 @@ pub(crate) struct Card {
 }
 
 pub(crate) async fn list(db: &Db) -> Result<Lists, Exception> {
-    let rows: Vec<(String, String, String, String)> =
-        sqlx::query_as("SELECT section, title, detail, deadline FROM todo ORDER BY position")
-            .fetch_all(&db.pool)
-            .await
-            .map_err(|e| exception!(code = error_code::BAD_GATEWAY, e.to_string()))?;
+    let rows: Vec<(String, String, String, String)> = sqlx::query_as("SELECT section, title, detail, deadline FROM todo ORDER BY position")
+        .fetch_all(&db.pool)
+        .await
+        .map_err(|e| exception!(code = error_code::BAD_GATEWAY, e.to_string()))?;
     let mut lists = Lists::default();
     for (section, title, detail, deadline) in rows {
-        let card = Card {
-            title,
-            detail,
-            deadline,
-        };
+        let card = Card { title, detail, deadline };
         match section.as_str() {
             "pending" => lists.pending.push(card),
             "ongoing" => lists.ongoing.push(card),
@@ -44,13 +39,8 @@ pub(crate) async fn list(db: &Db) -> Result<Lists, Exception> {
 }
 
 pub(crate) async fn replace(db: &Db, lists: &Lists) -> Result<(), Exception> {
-    let data = serde_json::to_string(lists)
-        .map_err(|e| exception!(code = error_code::BAD_GATEWAY, e.to_string()))?;
-    let mut tx = db
-        .pool
-        .begin()
-        .await
-        .map_err(|e| exception!(code = error_code::BAD_GATEWAY, e.to_string()))?;
+    let data = serde_json::to_string(lists).map_err(|e| exception!(code = error_code::BAD_GATEWAY, e.to_string()))?;
+    let mut tx = db.pool.begin().await.map_err(|e| exception!(code = error_code::BAD_GATEWAY, e.to_string()))?;
     sqlx::query("DELETE FROM todo")
         .execute(&mut *tx)
         .await
@@ -64,7 +54,5 @@ pub(crate) async fn replace(db: &Db, lists: &Lists) -> Result<(), Exception> {
     .execute(&mut *tx)
     .await
     .map_err(|e| exception!(code = error_code::BAD_GATEWAY, e.to_string()))?;
-    tx.commit()
-        .await
-        .map_err(|e| exception!(code = error_code::BAD_GATEWAY, e.to_string()))
+    tx.commit().await.map_err(|e| exception!(code = error_code::BAD_GATEWAY, e.to_string()))
 }

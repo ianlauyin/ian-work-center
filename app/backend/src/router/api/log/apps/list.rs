@@ -13,11 +13,6 @@ pub(super) struct Request {
     server: String,
 }
 
-pub(super) async fn list(
-    State(state): State<AppState>,
-    Query(request): Query<Request>,
-) -> Result<Json<Vec<String>>, Exception> {
-    log::apps(&state.log_servers, &request.server)
-        .await
-        .map(Json)
+pub(super) async fn list(State(state): State<AppState>, Query(request): Query<Request>) -> Result<Json<Vec<String>>, Exception> {
+    log::apps(&state.log_servers, &request.server).await.map(Json)
 }

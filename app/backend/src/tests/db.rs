@@ -64,9 +64,7 @@ fn events_sql_binds_each_filter_value_and_map_key() {
 
 #[test]
 fn events_sql_rejects_a_bad_page_sort_or_field() {
-    let message = |query: &EventQuery, filters: &[Filter]| {
-        events_sql(query, filters).unwrap_err().message().to_owned()
-    };
+    let message = |query: &EventQuery, filters: &[Filter]| events_sql(query, filters).unwrap_err().message().to_owned();
     assert_eq!(message(&event_query(0, "ts"), &[]), "bad page");
     assert_eq!(message(&event_query(1, "seq; DROP"), &[]), "bad sort");
     let ts = event_query(1, "ts");
