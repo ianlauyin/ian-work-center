@@ -216,7 +216,6 @@
                     }
                 },
                 "noThisOutsideOfClass": "error",
-                "noUndeclaredCustomProperties": "error",
                 "noUnmodifiedLoopCondition": "error",
                 "noUnreadableIife": "error",
                 "noUnsafeIframeSandbox": "error",
