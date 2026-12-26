@@ -327,10 +327,6 @@
                             {
                                 "group": ["**/index", "!./index", "!../index", "!../../index"],
                                 "message": "Remove the '/index' at the end of the import path"
-                            },
-                            {
-                                "group": ["../../../**"],
-                                "message": "Do not use '../../../' imports. Import from the src root instead"
                             }
                         ]
                     }
