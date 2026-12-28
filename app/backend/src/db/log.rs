@@ -14,8 +14,10 @@ use ian_framework_rs::exception::Exception;
 use ian_framework_rs::http::error_code;
 
 use crate::config;
+use crate::db;
 use crate::env::ENV_FILE;
 use crate::env::LOG_SERVERS_FILE;
+use crate::error_message;
 
 pub(crate) const PAGE_SIZE: i64 = 100;
 
@@ -45,7 +47,7 @@ pub(crate) struct Filter {
 
 pub(crate) struct LogServer {
     pub(crate) name: String,
-    pub(crate) pool: Result<PgPool, Exception>,
+    pub(crate) pool: Option<PgPool>,
 }
 
 pub(crate) fn servers() -> Vec<LogServer> {
@@ -61,36 +63,33 @@ pub(crate) fn servers() -> Vec<LogServer> {
         .collect()
 }
 
-pub(crate) fn pool(db: &str, env: &str) -> Result<PgPool, Exception> {
-    let bad = |message: String| exception!(code = error_code::BAD_GATEWAY, message);
-    let name = db.strip_prefix("env:").ok_or_else(|| bad("the db in conf/log-servers.json is not env:NAME".to_owned()))?;
-    let url = config::env_file_value(env, name).ok_or_else(|| bad(format!("{name} has no value in .env")))?;
-    let options: PgConnectOptions = url.parse().map_err(|_err| bad(format!("{name} is not a valid database URL")))?;
-    Ok(PgPoolOptions::new().max_connections(2).acquire_timeout(Duration::from_secs(10)).connect_lazy_with(options))
+pub(crate) fn pool(db: &str, env: &str) -> Option<PgPool> {
+    let url = config::env_file_value(env, db.strip_prefix("env:")?)?;
+    let options: PgConnectOptions = url.parse().ok()?;
+    Some(PgPoolOptions::new().max_connections(2).acquire_timeout(Duration::from_secs(10)).connect_lazy_with(options))
 }
 
 pub(crate) async fn apps(servers: &[LogServer], server: &str) -> Result<Vec<String>, Exception> {
-    sqlx::query_scalar(APPS).fetch_all(pool_of(servers, server)?).await.map_err(db_failed)
+    sqlx::query_scalar(APPS).fetch_all(pool_of(servers, server)?).await.map_err(db::failed)
 }
 
 pub(crate) async fn events(servers: &[LogServer], query: &EventQuery) -> Result<String, Exception> {
-    let filters: Vec<Filter> = serde_json::from_str(&query.filters).map_err(|_err| exception!(code = error_code::BAD_REQUEST, "bad filters"))?;
+    let filters: Vec<Filter> = serde_json::from_str(&query.filters).map_err(|_err| exception!(code = error_code::BAD_REQUEST, error_message::BAD_FILTERS))?;
     let (sql, binds) = events_sql(query, &filters)?;
     let mut statement = sqlx::query_scalar(AssertSqlSafe(sql)).bind(&query.app);
     for bind in binds {
         statement = statement.bind(bind);
     }
-    statement.fetch_one(pool_of(servers, &query.server)?).await.map_err(db_failed)
+    statement.fetch_one(pool_of(servers, &query.server)?).await.map_err(db::failed)
 }
 
 pub(crate) fn events_sql<'a>(query: &EventQuery, filters: &'a [Filter]) -> Result<(String, Vec<&'a str>), Exception> {
-    let bad = |message: &str| exception!(code = error_code::BAD_REQUEST, message);
     if query.page < 1 {
-        return Err(bad("bad page"));
+        return Err(exception!(code = error_code::BAD_REQUEST, error_message::BAD_PAGE));
     }
     let sort = query.sort.as_str();
     if !SORTS.contains(&sort) {
-        return Err(bad("bad sort"));
+        return Err(exception!(code = error_code::BAD_REQUEST, error_message::BAD_SORT));
     }
     let mut binds = Vec::new();
     let mut matches = "app = $1".to_owned();
@@ -101,7 +100,10 @@ pub(crate) fn events_sql<'a>(query: &EventQuery, filters: &'a [Filter]) -> Resul
             "id" | "action" | "level" | "error_message" => field.to_owned(),
             "latency_ms" | "context" | "extra" => format!("{field}::text"),
             _ => {
-                let (map, key) = field.split_once('.').filter(|(map, _)| matches!(*map, "context" | "extra")).ok_or_else(|| bad("bad filter field"))?;
+                let (map, key) = field
+                    .split_once('.')
+                    .filter(|(map, _)| matches!(*map, "context" | "extra"))
+                    .ok_or_else(|| exception!(code = error_code::BAD_REQUEST, error_message::BAD_FILTER_FIELD))?;
                 binds.push(key);
                 format!("{map} ->> ${}", binds.len() + 1)
             }
@@ -128,12 +130,8 @@ fn pool_of<'a>(servers: &'a [LogServer], server: &str) -> Result<&'a PgPool, Exc
     servers
         .iter()
         .find(|item| item.name == server)
-        .ok_or_else(|| exception!(code = error_code::BAD_REQUEST, "unknown log server"))?
+        .ok_or_else(|| exception!(code = error_code::BAD_REQUEST, error_message::UNKNOWN_LOG_SERVER))?
         .pool
         .as_ref()
-        .map_err(|e| exception!(code = error_code::BAD_GATEWAY, e.message()))
-}
-
-fn db_failed(err: sqlx::Error) -> Exception {
-    exception!(code = error_code::BAD_GATEWAY, format!("database failed: {err}"))
+        .ok_or_else(|| exception!(code = error_code::BAD_GATEWAY, error_message::LOG_SERVER_NOT_READY))
 }

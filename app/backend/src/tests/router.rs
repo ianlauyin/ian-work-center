@@ -16,6 +16,7 @@ use crate::db::log::pool;
 use crate::router::router;
 use crate::router::state::AppState;
 
+#[cfg(test)]
 async fn test_app() -> Router {
     router(AppState {
         db: Db::open(":memory:").await.unwrap(),
@@ -32,6 +33,7 @@ async fn test_app() -> Router {
     })
 }
 
+#[cfg(test)]
 async fn send(app: &Router, req: Request<Body>) -> (StatusCode, String) {
     let res = app.clone().oneshot(req).await.unwrap();
     let status = res.status();
@@ -39,10 +41,12 @@ async fn send(app: &Router, req: Request<Body>) -> (StatusCode, String) {
     (status, String::from_utf8(body.to_vec()).unwrap())
 }
 
+#[cfg(test)]
 fn get(uri: &str) -> Request<Body> {
     Request::get(uri).header("sec-fetch-site", "same-origin").body(Body::empty()).unwrap()
 }
 
+#[cfg(test)]
 fn put_json(body: &str) -> Request<Body> {
     Request::put("/api/todo/cards")
         .header("sec-fetch-site", "same-origin")
@@ -51,6 +55,7 @@ fn put_json(body: &str) -> Request<Body> {
         .unwrap()
 }
 
+#[cfg(test)]
 fn error_of(body: &str) -> Value {
     serde_json::from_str::<Value>(body).unwrap()["message"].clone()
 }
@@ -121,5 +126,5 @@ async fn log_apps_rejects_a_bad_server() {
     assert_eq!(status, StatusCode::BAD_REQUEST);
     let (status, body) = send(&app, get("/api/log/apps?server=b")).await;
     assert_eq!(status, StatusCode::BAD_GATEWAY);
-    assert_eq!(error_of(&body), json!("B_DB has no value in .env"));
+    assert_eq!(error_of(&body), json!("the log server needs env:NAME in conf/log-servers.json and a database URL for NAME in .env"));
 }

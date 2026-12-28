@@ -1,12 +1,13 @@
 import {render} from "@solidjs/web";
 import {KeyedRouter, type KeyedRoutes} from "ian-framework-fe";
+import {LogPage} from "page/log/Main";
+import {ReportPage} from "page/report/Main";
+import {TodoPage} from "page/todo/Main";
 import {App} from "./App";
-import {LogPage} from "./page/log";
-import {ReportPage} from "./page/report";
-import {TodoPage} from "./page/todo";
+import "./module";
 import "./index.css";
 
-const keyed: KeyedRoutes<"open">[] = [
+const KEYED: KeyedRoutes<"open">[] = [
     {
         key: "open",
         routes: [
@@ -23,6 +24,6 @@ const keyed: KeyedRoutes<"open">[] = [
     },
 ];
 
-const root = document.getElementById("root");
+const ROOT = document.getElementById("root");
 
-export const dispose = root ? render(() => <KeyedRouter activeKeys={["open"]} keyed={keyed} fallbackPath="/todo" loadingOverlay={<div class="boot" />} />, root) : undefined;
+export const DISPOSE = ROOT ? render(() => <KeyedRouter activeKeys={["open"]} keyed={KEYED} fallbackPath="/todo" loadingOverlay={<div class="boot" />} />, ROOT) : undefined;

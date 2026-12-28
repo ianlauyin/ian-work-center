@@ -19,5 +19,5 @@
             "page/*": ["./src/page/*"]
         }
     },
-    "include": ["src", "tests"]
+    "include": ["src", "test"]
 }

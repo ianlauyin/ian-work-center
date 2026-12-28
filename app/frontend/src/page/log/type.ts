@@ -1,6 +1,4 @@
-import type {LogEventsListEvent} from "util/ajax/api/log/events/list";
-
-export type Event = LogEventsListEvent;
+export type Stale = () => boolean;
 
 export interface LogFilter {
     field: string;
@@ -8,12 +6,8 @@ export interface LogFilter {
 }
 
 export interface LogPageStore {
-    servers: string[];
     server: string;
-    apps: string[];
     app: string;
-    events: Event[];
-    total: number;
     page: number;
     sort: string;
     desc: boolean;

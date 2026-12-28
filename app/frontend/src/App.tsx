@@ -1,11 +1,16 @@
+import {VersionChecker} from "ian-framework-fe";
 import {Errored, onSettled} from "solid-js";
 import {Shell} from "component/Shell";
-import {createApp} from "./context";
 import type {JSX} from "@solidjs/web";
 
 export function App(props: {children?: JSX.Element}): JSX.Element {
-    const app = createApp();
-    onSettled(() => app.start());
+    onSettled(() =>
+        VersionChecker.init({
+            onUpdated: () => {
+                VersionChecker.reload();
+            },
+        })
+    );
     return (
         <Errored
             fallback={(_error: () => unknown, reset: () => void): JSX.Element => (

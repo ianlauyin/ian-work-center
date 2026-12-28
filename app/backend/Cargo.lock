@@ -696,7 +696,7 @@ dependencies = [
 [[package]]
 name = "ian-framework-rs"
 version = "0.1.0"
-source = "git+https://github.com/ianlauyin/ian-framework#cb33371e120613cce5415f1617baba3c52022346"
+source = "git+https://github.com/ianlauyin/ian-framework#deb4f611f429e90a223a8170eccde41195373b04"
 dependencies = [
  "axum",
  "chrono",
@@ -718,7 +718,7 @@ dependencies = [
 [[package]]
 name = "ian-framework-rs-macros"
 version = "0.1.0"
-source = "git+https://github.com/ianlauyin/ian-framework#cb33371e120613cce5415f1617baba3c52022346"
+source = "git+https://github.com/ianlauyin/ian-framework#deb4f611f429e90a223a8170eccde41195373b04"
 dependencies = [
  "proc-macro2",
  "quote",

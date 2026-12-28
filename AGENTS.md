@@ -26,6 +26,7 @@ The secrets are in `.env` at the workspace root. The values in a `.env` file are
 - Performance, efficiency, and simplicity are more important than strict correctness and defensive design. Tell me when there is a trade-off.
 - Write only the comments that are necessary. A comment gives the intent or a behaviour that is not obvious.
 - Write simple code. Do not add encapsulation or abstraction that is not necessary.
+- After a change to the frontend or the backend, run `ian-lint` in `app/`. Correct all the errors that it shows.
 
 ### frontend
 
@@ -41,4 +42,3 @@ The secrets are in `.env` at the workspace root. The values in a `.env` file are
 - After a refactor:
   1. Go to `app/backend/`.
   2. Run `cargo fmt -- --config imports_granularity=Item`, `cargo test`, and `cargo clippy -- -D warnings`. Correct all the errors that they show.
-  3. Run `ian-lint be ..`. Correct all the errors that it shows.

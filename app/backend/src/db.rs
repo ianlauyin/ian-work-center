@@ -9,6 +9,8 @@ use ian_framework_rs::exception;
 use ian_framework_rs::exception::Exception;
 use ian_framework_rs::http::error_code;
 
+use crate::error_message;
+
 const SCHEMA: &str =
     "CREATE TABLE IF NOT EXISTS todo (section TEXT NOT NULL, position INTEGER NOT NULL, title TEXT NOT NULL, detail TEXT NOT NULL, deadline TEXT NOT NULL, PRIMARY KEY (section, position));";
 
@@ -37,4 +39,8 @@ impl Db {
             .map_err(|e| exception!(code = error_code::INTERNAL_ERROR, format!("failed to create the tables: {e}")))?;
         Ok(Self { pool })
     }
+}
+
+pub(crate) fn failed(err: sqlx::Error) -> Exception {
+    exception!(code = error_code::BAD_GATEWAY, error_message::DATABASE_FAILED, source = err)
 }

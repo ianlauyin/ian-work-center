@@ -12,12 +12,14 @@ use crate::env::PROJECTS_FILE;
 use crate::env::REPORT_DIR;
 
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct Repo {
     name: String,
     files: Vec<ReportFile>,
 }
 
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct ReportFile {
     path: String,
     title: String,
@@ -29,7 +31,7 @@ pub(crate) fn dirs() -> Vec<(String, String)> {
     let home = config::home().unwrap_or_default();
     let mut out = vec![("ian-work-center".to_owned(), REPORT_DIR.to_owned())];
     for (name, project) in projects.as_object().into_iter().flatten() {
-        let path = project["path"].as_str().unwrap_or_default();
+        let path = project.get("path").and_then(Value::as_str).unwrap_or_default();
         out.push((name.clone(), format!("{}/report", path.replacen('~', &home, 1))));
     }
     out

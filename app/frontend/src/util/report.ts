@@ -5,13 +5,14 @@ export interface ReportNode {
     children: ReportNode[];
 }
 
-export const reportPath = (repo: string, path: string): string =>
-    `/report-file/${[...repo.split("/"), ...path.split("/")]
+export function reportPath(repo: string, path: string): string {
+    return `/report-file/${[...repo.split("/"), ...path.split("/")]
         .filter(part => part)
         .map(encodeURIComponent)
         .join("/")}`;
+}
 
-export const reportTree = (files: {path: string; title: string}[]): ReportNode[] => {
+export function reportTree(files: {path: string; title: string}[]): ReportNode[] {
     const root: ReportNode[] = [];
     for (const file of files) {
         const parts = file.path.split("/");
@@ -27,4 +28,4 @@ export const reportTree = (files: {path: string; title: string}[]): ReportNode[]
         }
     }
     return root;
-};
+}

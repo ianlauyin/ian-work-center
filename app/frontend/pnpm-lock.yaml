@@ -16,7 +16,7 @@ importers:
         version: 2.0.6(solid-js@2.0.6)
       ian-framework-fe:
         specifier: github:ianlauyin/ian-framework#path:/framework_fe
-        version: https://codeload.github.com/ianlauyin/ian-framework/tar.gz/cb33371e120613cce5415f1617baba3c52022346#path:/framework_fe(@solidjs/router@2.0.1(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6))(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
+        version: https://codeload.github.com/ianlauyin/ian-framework/tar.gz/deb4f611f429e90a223a8170eccde41195373b04#path:/framework_fe(@solidjs/router@2.0.1(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6))(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
       solid-js:
         specifier: ^2.0.6
         version: 2.0.6
@@ -508,8 +508,8 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
-  ian-framework-fe@https://codeload.github.com/ianlauyin/ian-framework/tar.gz/cb33371e120613cce5415f1617baba3c52022346#path:/framework_fe:
-    resolution: {path: /framework_fe, tarball: https://codeload.github.com/ianlauyin/ian-framework/tar.gz/cb33371e120613cce5415f1617baba3c52022346}
+  ian-framework-fe@https://codeload.github.com/ianlauyin/ian-framework/tar.gz/deb4f611f429e90a223a8170eccde41195373b04#path:/framework_fe:
+    resolution: {path: /framework_fe, tarball: https://codeload.github.com/ianlauyin/ian-framework/tar.gz/deb4f611f429e90a223a8170eccde41195373b04}
     version: 0.1.0
     peerDependencies:
       '@solidjs/router': ^2.0.0
@@ -1084,7 +1084,7 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
-  ian-framework-fe@https://codeload.github.com/ianlauyin/ian-framework/tar.gz/cb33371e120613cce5415f1617baba3c52022346#path:/framework_fe(@solidjs/router@2.0.1(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6))(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6):
+  ian-framework-fe@https://codeload.github.com/ianlauyin/ian-framework/tar.gz/deb4f611f429e90a223a8170eccde41195373b04#path:/framework_fe(@solidjs/router@2.0.1(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6))(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6):
     dependencies:
       '@solidjs/router': 2.0.1(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
       '@solidjs/web': 2.0.6(solid-js@2.0.6)

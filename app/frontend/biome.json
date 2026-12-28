@@ -39,11 +39,11 @@
                             },
                             {
                                 "type": false,
-                                "source": [":PACKAGE:", "!asset", "!asset/**", "!component", "!component/**", "!module", "!module/**", "!type", "!type/**", "!util", "!util/**"]
+                                "source": [":PACKAGE:", "!asset", "!asset/**", "!component", "!component/**", "!module", "!module/**", "!page", "!page/**", "!type", "!type/**", "!util", "!util/**"]
                             },
                             {
                                 "type": false,
-                                "source": ["asset", "asset/**", "component", "component/**", "module", "module/**", "type", "type/**", "util", "util/**"]
+                                "source": ["asset", "asset/**", "component", "component/**", "module", "module/**", "page", "page/**", "type", "type/**", "util", "util/**"]
                             },
                             {
                                 "type": false,

@@ -1,50 +1,45 @@
-import {PageContext} from "ian-framework-fe";
+import {moduleState, PageContext, registerPage} from "ian-framework-fe";
 import {flush} from "solid-js";
-import {logAppsListAjax} from "util/ajax/api/log/apps/list";
-import {logEventsListAjax} from "util/ajax/api/log/events/list";
-import {logServersListAjax} from "util/ajax/api/log/servers/list";
-import {reason} from "util/error";
-import type {LogPageStore} from "./type";
+import {reason} from "util/reason";
+import type {LogPageStore, Stale} from "./type";
 
-const initialState: LogPageStore = {
-    servers: [],
-    server: "",
-    apps: [],
-    app: "",
-    events: [],
-    total: 0,
-    page: 1,
-    sort: "ts",
-    desc: true,
-    filters: [],
-    error: "",
-    loading: false,
-};
-
-type Stale = () => boolean;
-
-export const PAGE_SIZE = 100;
-
-export class LogPageContext extends PageContext<LogPageStore> {
+class LogPage extends PageContext<LogPageStore> {
     protected readonly name = "log";
-    readonly store = this.state;
-    private readonly setStore = this.setState;
     private request = 0;
 
-    constructor() {
-        super(structuredClone(initialState));
+    protected override initialState(): LogPageStore {
+        return {
+            server: "",
+            app: "",
+            page: 1,
+            sort: "ts",
+            desc: true,
+            filters: [],
+            error: "",
+            loading: false,
+        };
+    }
+
+    protected override onEnter(): Promise<void> {
+        return this.load();
+    }
+
+    protected override onLeave(): void {
+        this.request += 1;
+        this.appModules.log.clear();
+        this.setState(state => {
+            Object.assign(state, this.initialState());
+        });
     }
 
     load(): Promise<void> {
         return this.run(async stale => {
-            const servers = await logServersListAjax();
+            await this.appModules.log.loadServers();
             if (stale()) {
                 return;
             }
-            this.setStore(state => {
-                state.servers = servers;
-            });
-            await this.loadApps(servers.includes(this.store.server) ? this.store.server : (servers[0] ?? ""), this.store.app, stale);
+            const {servers} = moduleState("log");
+            await this.loadApps(servers.includes(this.state.server) ? this.state.server : (servers[0] ?? ""), this.state.app, stale);
         });
     }
 
@@ -53,15 +48,15 @@ export class LogPageContext extends PageContext<LogPageStore> {
     }
 
     openApp(app: string): Promise<void> {
-        return this.run(stale => this.loadEvents(app, 1, stale));
+        return this.run(() => this.loadEvents(app, 1));
     }
 
     openPage(page: number): Promise<void> {
-        return this.run(stale => this.loadEvents(this.store.app, page, stale));
+        return this.run(() => this.loadEvents(this.state.app, page));
     }
 
     sortBy(field: string): Promise<void> {
-        this.setStore(state => {
+        this.setState(state => {
             state.desc = state.sort === field && !state.desc;
             state.sort = field;
         });
@@ -69,14 +64,14 @@ export class LogPageContext extends PageContext<LogPageStore> {
     }
 
     addFilter(field: string, value: string): Promise<void> {
-        this.setStore(state => {
+        this.setState(state => {
             state.filters = [...state.filters.filter(filter => filter.field !== field), {field, value}];
         });
         return this.openPage(1);
     }
 
     removeFilter(index: number): Promise<void> {
-        this.setStore(state => {
+        this.setState(state => {
             state.filters.splice(index, 1);
         });
         return this.openPage(1);
@@ -86,22 +81,21 @@ export class LogPageContext extends PageContext<LogPageStore> {
         this.request += 1;
         const id = this.request;
         const stale: Stale = () => id !== this.request;
-        this.setStore(state => {
+        this.setState(state => {
             state.loading = true;
             state.error = "";
         });
-        flush();
         try {
             await work(stale);
         } catch (error) {
             if (!stale()) {
-                this.setStore(state => {
+                this.setState(state => {
                     state.error = `Failed to load the logs: ${reason(error)}`;
                 });
             }
         }
         if (!stale()) {
-            this.setStore(state => {
+            this.setState(state => {
                 state.loading = false;
             });
         }
@@ -109,51 +103,41 @@ export class LogPageContext extends PageContext<LogPageStore> {
     }
 
     private async loadApps(server: string, app: string, stale: Stale): Promise<void> {
-        if (server !== this.store.server) {
-            this.setStore(state => {
+        if (server !== this.state.server) {
+            this.appModules.log.clearApps();
+            this.setState(state => {
                 state.server = server;
-                state.apps = [];
                 state.app = "";
-                state.events = [];
-                state.total = 0;
             });
             flush();
         }
         if (!server) {
             return;
         }
-        const apps = await logAppsListAjax({server});
+        await this.appModules.log.loadApps(server);
         if (stale()) {
             return;
         }
-        this.setStore(state => {
-            state.apps = apps;
-        });
+        const {apps} = moduleState("log");
         const open = apps.includes(app) ? app : (apps[0] ?? "");
-        await this.loadEvents(open, open === this.store.app ? this.store.page : 1, stale);
+        await this.loadEvents(open, open === this.state.app ? this.state.page : 1);
     }
 
-    private async loadEvents(app: string, page: number, stale: Stale): Promise<void> {
-        this.setStore(state => {
-            if (app !== state.app) {
-                state.app = app;
-                state.events = [];
-                state.total = 0;
-            }
+    private async loadEvents(app: string, page: number): Promise<void> {
+        if (app !== this.state.app) {
+            this.appModules.log.clearEvents();
+        }
+        this.setState(state => {
+            state.app = app;
             state.page = page;
         });
         flush();
         if (!app) {
             return;
         }
-        const {server, sort, desc, filters} = this.store;
-        const result = await logEventsListAjax({server, app, page, sort, desc, filters: JSON.stringify(filters)});
-        if (stale()) {
-            return;
-        }
-        this.setStore(state => {
-            state.events = result.events;
-            state.total = result.total;
-        });
+        const {server, sort, desc, filters} = this.state;
+        await this.appModules.log.loadEvents({server, app, page, sort, desc, filters: JSON.stringify(filters)});
     }
 }
+
+export const logPage = registerPage(new LogPage());

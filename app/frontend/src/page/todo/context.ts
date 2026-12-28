@@ -1,48 +1,39 @@
-import {PageContext} from "ian-framework-fe";
+import {moduleState, PageContext, registerPage} from "ian-framework-fe";
 import {flush} from "solid-js";
-import {todoCardsListAjax} from "util/ajax/api/todo/cards/list";
-import {todoCardsReplaceAjax} from "util/ajax/api/todo/cards/replace";
-import {reason} from "util/error";
-import type {TodoLists} from "util/todo";
-import type {Card, Section, TodoEdit, TodoPageStore} from "./type";
+import {reason} from "util/reason";
+import type {Card, Lists} from "util/ajax/shared-type";
+import type {Section, TodoEdit, TodoPageStore} from "./type";
 
-const emptyLists = (): TodoLists => ({pending: [], ongoing: [], reviewing: []});
-
-const card = (title: string, detail: string, deadline: string): Card => ({
-    title,
-    detail: detail.trim(),
-    deadline,
-});
-
-const initialState: TodoPageStore = {
-    lists: emptyLists(),
-    loaded: false,
-    error: "",
-    editing: null,
-};
-
-export class TodoPageContext extends PageContext<TodoPageStore> {
+class TodoPage extends PageContext<TodoPageStore> {
     protected readonly name = "todo";
-    private readonly setStore = this.setState;
 
-    constructor() {
-        super(structuredClone(initialState));
+    protected override initialState(): TodoPageStore {
+        return {
+            loaded: false,
+            error: "",
+            editing: null,
+        };
+    }
+
+    protected override onEnter(): Promise<void> {
+        return this.load();
+    }
+
+    protected override onLeave(): void {
+        this.setState(state => {
+            Object.assign(state, this.initialState());
+        });
     }
 
     async load(): Promise<void> {
         try {
-            const data = await todoCardsListAjax();
-            this.setStore(state => {
-                state.lists = data;
-            });
-            this.setStore(state => {
+            await this.appModules.todo.load();
+            this.setState(state => {
                 state.loaded = true;
-            });
-            this.setStore(state => {
                 state.error = "";
             });
         } catch (error) {
-            this.setStore(state => {
+            this.setState(state => {
                 state.error = `Failed to load my TODOs: ${reason(error)}`;
             });
         }
@@ -50,71 +41,68 @@ export class TodoPageContext extends PageContext<TodoPageStore> {
     }
 
     async add(section: Section, fields: Card): Promise<void> {
-        const trimmed = fields.title.trim();
-        if (!trimmed) {
+        const title = fields.title.trim();
+        if (!title) {
             return;
         }
-        await this.save({
-            ...this.state.lists,
-            [section]: [...this.state.lists[section], card(trimmed, fields.detail, fields.deadline)],
-        });
+        const {lists} = moduleState("todo");
+        await this.save({...lists, [section]: [...lists[section], {...fields, title, detail: fields.detail.trim()}]});
     }
 
     async edit(section: Section, index: number, fields: Card): Promise<void> {
-        const trimmed = fields.title.trim();
-        if (!trimmed) {
+        const title = fields.title.trim();
+        if (!title) {
             return;
         }
-        await this.save({
-            ...this.state.lists,
-            [section]: this.state.lists[section].with(index, card(trimmed, fields.detail, fields.deadline)),
-        });
+        const {lists} = moduleState("todo");
+        await this.save({...lists, [section]: lists[section].with(index, {...fields, title, detail: fields.detail.trim()})});
     }
 
     async remove(section: Section, index: number): Promise<void> {
-        await this.save({...this.state.lists, [section]: this.state.lists[section].toSpliced(index, 1)});
+        const {lists} = moduleState("todo");
+        await this.save({...lists, [section]: lists[section].toSpliced(index, 1)});
     }
 
     async move(fromSection: Section, from: number, toSection: Section, gap: number): Promise<void> {
+        const {lists} = moduleState("todo");
         if (fromSection === toSection) {
             if (gap === from || gap === from + 1) {
                 return;
             }
-            const items = this.state.lists[fromSection];
+            const items = lists[fromSection];
             const next = items.toSpliced(from, 1);
             next.splice(gap > from ? gap - 1 : gap, 0, items[from]);
-            await this.save({...this.state.lists, [fromSection]: next});
+            await this.save({...lists, [fromSection]: next});
             return;
         }
-        const item = this.state.lists[fromSection][from];
+        const item = lists[fromSection][from];
         await this.save({
-            ...this.state.lists,
-            [fromSection]: this.state.lists[fromSection].toSpliced(from, 1),
-            [toSection]: this.state.lists[toSection].toSpliced(gap, 0, item),
+            ...lists,
+            [fromSection]: lists[fromSection].toSpliced(from, 1),
+            [toSection]: lists[toSection].toSpliced(gap, 0, item),
         });
     }
 
     setEditing(editing: TodoEdit | null): void {
-        this.setStore(state => {
+        this.setState(state => {
             state.editing = editing;
         });
         flush();
     }
 
-    private async save(next: TodoLists): Promise<void> {
+    private async save(next: Lists): Promise<void> {
         try {
-            await todoCardsReplaceAjax(next);
-            this.setStore(state => {
-                state.lists = next;
-            });
-            this.setStore(state => {
+            await this.appModules.todo.replace(next);
+            this.setState(state => {
                 state.error = "";
             });
         } catch (error) {
-            this.setStore(state => {
+            this.setState(state => {
                 state.error = `Failed to save: ${reason(error)}`;
             });
         }
         flush();
     }
 }
+
+export const todoPage = registerPage(new TodoPage());
