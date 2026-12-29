@@ -25,18 +25,6 @@ function Content(): JSX.Element {
                 Each tab is a repo that has a <code>report/</code> folder. The list shows each <code>.html</code> file in a folder of it.
             </p>
             <p class="report-page-bar">
-                <button
-                    class="g-button"
-                    type="button"
-                    aria-disabled={state.loading ? "true" : "false"}
-                    onClick={(): void => {
-                        if (!state.loading) {
-                            action.load();
-                        }
-                    }}
-                >
-                    Sync
-                </button>
                 <span class={state.failed ? "g-error" : "g-note"}>{state.message}</span>
                 <a href={url()} target="_blank" rel="noopener" hidden={!url()}>
                     Open in a new tab

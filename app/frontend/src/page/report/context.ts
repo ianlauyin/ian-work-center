@@ -6,18 +6,22 @@ import type {ReportPageStore} from "./type";
 
 class ReportPage extends PageContext<ReportPageStore> {
     protected readonly name = "report";
+    protected override tickInterval = 10_000;
 
     protected override initialState(): ReportPageStore {
         return {
             message: "Loading…",
             failed: false,
-            loading: false,
             repo: "",
             selected: "",
         };
     }
 
     protected override onEnter(): Promise<void> {
+        return this.load();
+    }
+
+    protected override onTick(): Promise<void> {
         return this.load();
     }
 
@@ -29,22 +33,17 @@ class ReportPage extends PageContext<ReportPageStore> {
     }
 
     async load(): Promise<void> {
-        this.setState(state => {
-            state.loading = true;
-        });
         try {
             await this.appModules.report.load();
             this.setState(state => {
                 state.message = moduleState("report").repos.length > 0 ? "" : "No report folder.";
                 state.failed = false;
-                state.loading = false;
                 this.settle(state);
             });
         } catch (error) {
             this.setState(state => {
                 state.message = `Failed to load the reports: ${reason(error)}`;
                 state.failed = true;
-                state.loading = false;
             });
         }
         flush();

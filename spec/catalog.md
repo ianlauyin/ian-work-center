@@ -24,7 +24,7 @@ Put a rule in one file only. When a rule applies to more than one feature, put i
 | `frontend/app.md` | Page routes, nav, build output, reload on a new version |
 | `frontend/app-structure.md` | Modules, page contexts, ajax files, test place |
 | `frontend/style.md` | Design tokens, light and dark sets |
-| `frontend/report-page.md` | Report page: repo tabs, report tree, selection, Sync |
+| `frontend/report-page.md` | Report page: repo tabs, report tree, selection, read each 10 seconds |
 | `frontend/report-iframe.md` | Report iframe: sandbox, new tab |
 | `frontend/todo.md` | TODO board |
 | `frontend/logs-page.md` | Logs page: server tabs, app subtabs, Sync |

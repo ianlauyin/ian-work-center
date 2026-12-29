@@ -9,6 +9,9 @@ export class ReportModule extends Module<ReportStore, "report"> {
 
     async load(): Promise<void> {
         const repos = await reportReposAjax();
+        if (JSON.stringify(repos) === JSON.stringify(this.state.repos)) {
+            return;
+        }
         this.setState(state => {
             state.repos = repos;
         });
