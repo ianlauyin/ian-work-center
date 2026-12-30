@@ -1,4 +1,6 @@
 use std::fs;
+use std::path::Path;
+use std::process;
 
 use crate::report::files;
 use crate::report::title;
@@ -12,7 +14,7 @@ fn reads_the_title_of_a_report() {
 
 #[test]
 fn lists_the_reports_in_a_folder_and_in_its_date_folders() {
-    let root = std::env::temp_dir().join(format!("ian-work-center-report-{}", std::process::id()));
+    let root = Path::new("target").join(format!("test-report-{}", process::id()));
     for path in [
         "top.html",
         "old/20261206-1642-a.html",
