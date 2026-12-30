@@ -1,7 +1,9 @@
 import {moduleState, PageContext, registerPage} from "ian-framework-fe";
 import {flush} from "solid-js";
+import {didCopy} from "util/didCopy";
 import {reason} from "util/reason";
-import type {ReportFile} from "util/ajax/shared-type/report";
+import {reportCopyPath, reportItems} from "util/report";
+import type {ReportItem} from "util/report";
 import type {ReportPageStore} from "./type";
 
 class ReportPage extends PageContext<ReportPageStore> {
@@ -10,14 +12,18 @@ class ReportPage extends PageContext<ReportPageStore> {
 
     protected override initialState(): ReportPageStore {
         return {
+            folder: "refactor",
             message: "Loading…",
             failed: false,
-            repo: "",
             selected: "",
+            copied: false,
         };
     }
 
-    protected override onEnter(): Promise<void> {
+    protected override onEnter(params: {folder?: string}): Promise<void> {
+        this.setState(state => {
+            state.folder = params.folder === "debug-analysis" ? "debug-analysis" : "refactor";
+        });
         return this.load();
     }
 
@@ -32,13 +38,26 @@ class ReportPage extends PageContext<ReportPageStore> {
         });
     }
 
+    get reports(): ReportItem[] {
+        return reportItems(moduleState("report").repos, this.state.folder);
+    }
+
+    get report(): ReportItem | undefined {
+        return this.reports.find(report => report.url === this.state.selected);
+    }
+
     async load(): Promise<void> {
         try {
             await this.appModules.report.load();
+            flush();
+            const {reports} = this;
             this.setState(state => {
-                state.message = moduleState("report").repos.length > 0 ? "" : "No report folder.";
+                state.message = reports.length > 0 ? "" : "No report.";
                 state.failed = false;
-                this.settle(state);
+                if (reports.every(report => report.url !== state.selected)) {
+                    state.selected = reports.reduce<ReportItem | undefined>((newest, report) => (newest && newest.updated >= report.updated ? newest : report), undefined)?.url ?? "";
+                    state.copied = false;
+                }
             });
         } catch (error) {
             this.setState(state => {
@@ -49,29 +68,29 @@ class ReportPage extends PageContext<ReportPageStore> {
         flush();
     }
 
-    openRepo(name: string): void {
+    select(url: string): void {
         this.setState(state => {
-            state.repo = name;
-            this.settle(state);
+            state.selected = url;
+            state.copied = false;
         });
         flush();
     }
 
-    select(path: string): void {
-        this.setState(state => {
-            state.selected = path;
-        });
-        flush();
-    }
-
-    private settle(state: ReportPageStore): void {
-        const {repos} = moduleState("report");
-        const repo = repos.find(value => value.name === state.repo) ?? repos[0];
-        const files = repo?.files ?? [];
-        state.repo = repo?.name ?? "";
-        if (files.every(file => file.path !== state.selected)) {
-            state.selected = files.reduce<ReportFile | undefined>((newest, file) => (newest && newest.updated >= file.updated ? newest : file), undefined)?.path ?? "";
+    async copyPath(): Promise<void> {
+        const {report} = this;
+        if (!report) {
+            return;
         }
+        const isCopied = await didCopy(reportCopyPath(report.path));
+        this.setState(state => {
+            if (isCopied) {
+                state.copied = true;
+            } else {
+                state.message = "Copy failed, the browser denied the clipboard.";
+                state.failed = true;
+            }
+        });
+        flush();
     }
 }
 

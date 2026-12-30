@@ -1,67 +1,98 @@
 #report-page {
-    .report-page-bar {
-        display: flex;
-        align-items: center;
-        gap: 12px;
+    .report-page-panes {
+        display: grid;
+        grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+        gap: 16px;
+        height: calc(100vh - 200px);
+        min-height: 360px;
+
+        &[hidden] {
+            display: none;
+        }
     }
 
-    .report-page-tree {
-        max-height: 260px;
+    .report-page-list {
         overflow-y: auto;
+        list-style: none;
+        margin: 0;
         padding: 8px 10px;
         background: var(--gradient-panel);
         border: 1px solid var(--line);
         border-radius: var(--radius-md);
         font-size: 14px;
+    }
 
-        .report-page-branch {
-            list-style: none;
-            margin: 0;
-            padding: 0;
+    .report-page-file {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        font: inherit;
+        text-align: left;
+        padding: 4px 6px;
+        border: 0;
+        border-radius: var(--radius-xs);
+        background: none;
+        color: var(--text);
+        overflow-wrap: anywhere;
+        cursor: pointer;
 
-            .report-page-branch {
-                margin-left: 7px;
-                padding-left: 12px;
-                border-left: 1px solid var(--line);
-            }
+        &:hover,
+        &.report-page-open {
+            background: var(--code);
         }
 
-        .report-page-folder {
-            padding: 2px 6px;
-            color: var(--muted);
+        &.report-page-open > .report-page-title {
+            color: var(--accent);
             font-weight: 600;
-        }
-
-        .report-page-file {
-            width: 100%;
-            font: inherit;
-            text-align: left;
-            padding: 2px 6px;
-            border: 0;
-            border-radius: var(--radius-xs);
-            background: none;
-            color: var(--text);
-            cursor: pointer;
-
-            &:hover,
-            &.report-page-open {
-                background: var(--code);
-            }
-
-            &.report-page-open {
-                color: var(--accent);
-                font-weight: 600;
-            }
         }
     }
 
+    .report-page-report-pane {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
     .report-page-frame {
-        display: block;
+        flex: 1;
         width: 100%;
-        height: calc(100vh - 80px);
-        margin-top: 16px;
         border: 1px solid var(--line);
         border-radius: var(--radius-md);
         background: var(--panel);
+    }
+
+    .report-page-bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 12px 0 0;
+    }
+
+    .report-page-path {
+        min-width: 0;
+        margin-right: -6px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 13px;
+    }
+
+    .report-page-copy {
+        display: flex;
+        margin-right: auto;
+        padding: 2px;
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: none;
+        color: var(--muted);
+        cursor: pointer;
+
+        &:hover {
+            color: var(--text);
+        }
+
+        &.report-page-copied {
+            color: var(--ok);
+        }
     }
 }

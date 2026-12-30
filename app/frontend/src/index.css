@@ -18,7 +18,7 @@ main {
     margin: 0 auto;
     padding: 40px 48px 80px;
 
-    &:has(> #log-page) {
+    &:has(> #log-page, > #report-page) {
         max-width: none;
     }
 }

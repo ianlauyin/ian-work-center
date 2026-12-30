@@ -16,7 +16,7 @@ const KEYED: KeyedRoutes<"open">[] = [
                 component: App,
                 children: [
                     {path: "/todo", component: TodoPage},
-                    {path: "/reports", component: ReportPage},
+                    {path: "/reports/:folder", component: ReportPage},
                     {path: "/logs", component: LogPage},
                 ],
             },

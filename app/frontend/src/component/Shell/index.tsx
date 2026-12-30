@@ -6,7 +6,8 @@ import "./index.css";
 
 const PAGES = [
     {path: "/todo", title: "TODO"},
-    {path: "/reports", title: "Report"},
+    {path: "/reports/refactor", title: "Refactor"},
+    {path: "/reports/debug-analysis", title: "Debug Analysis"},
     {path: "/logs", title: "Logs"},
 ];
 

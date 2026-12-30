@@ -1,31 +1,35 @@
-export interface ReportNode {
-    name: string;
+import type {Repo} from "util/ajax/shared-type/report";
+
+const REPORT_REPO = "ian-work-center";
+
+export type ReportFolder = "refactor" | "debug-analysis";
+
+export interface ReportItem {
     path: string;
+    name: string;
+    url: string;
     title: string;
-    children: ReportNode[];
+    updated: number;
 }
 
-export function reportPath(repo: string, path: string): string {
-    return `/report-file/${[...repo.split("/"), ...path.split("/")]
-        .filter(part => part)
-        .map(encodeURIComponent)
-        .join("/")}`;
+export function reportPath(path: string): string {
+    return `/report-file/${REPORT_REPO}/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
 
-export function reportTree(files: {path: string; title: string}[]): ReportNode[] {
-    const root: ReportNode[] = [];
-    for (const file of files) {
-        const parts = file.path.split("/");
-        let level = root;
-        for (const [index, name] of parts.entries()) {
-            const isFile = index === parts.length - 1;
-            let node = isFile ? undefined : level.find(value => value.name === name && !value.path);
-            if (!node) {
-                node = {name, path: isFile ? file.path : "", title: isFile ? file.title : "", children: []};
-                level.push(node);
-            }
-            level = node.children;
-        }
-    }
-    return root;
+export function reportCopyPath(path: string): string {
+    return `/${REPORT_REPO}/report/${path}`;
+}
+
+export function reportItems(repos: Repo[], folder: ReportFolder): ReportItem[] {
+    const prefix = `${folder}/`;
+    const files = repos.find(repo => repo.name === REPORT_REPO)?.files ?? [];
+    return files
+        .filter(file => file.path.startsWith(prefix))
+        .map(file => ({
+            path: file.path,
+            name: file.path.slice(prefix.length),
+            url: reportPath(file.path),
+            title: file.title,
+            updated: file.updated,
+        }));
 }

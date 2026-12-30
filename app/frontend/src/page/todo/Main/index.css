@@ -190,4 +190,10 @@
             }
         }
     }
+
+    @media (width <= 800px) {
+        .todo-page-board {
+            grid-template-columns: 1fr;
+        }
+    }
 }

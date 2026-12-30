@@ -1,6 +1,9 @@
+import type {ReportFolder} from "util/report";
+
 export interface ReportPageStore {
+    folder: ReportFolder;
     message: string;
     failed: boolean;
-    repo: string;
     selected: string;
+    copied: boolean;
 }

@@ -12,7 +12,7 @@ The secrets are in `.env` at the workspace root. The values in a `.env` file are
 
 ## Report
 
-- Before you write a report, read `skills/report-style/skill.md` and use its templates.
+- Before you write a report, read `skills/report.md`.
 
 # App
 
