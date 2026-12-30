@@ -1,6 +1,6 @@
 import {Module} from "ian-framework-fe";
 import {logAppsAjax, logEventsAjax, logServersAjax} from "util/ajax/api/log";
-import type {EventQuery} from "util/ajax/shared-type";
+import type {EventQuery} from "util/ajax/shared-type/log";
 import type {LogStore} from "./type";
 
 export class LogModule extends Module<LogStore, "log"> {

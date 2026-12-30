@@ -1,7 +1,7 @@
 import {moduleState, PageContext, registerPage} from "ian-framework-fe";
 import {flush} from "solid-js";
 import {reason} from "util/reason";
-import type {ReportFile} from "util/ajax/shared-type";
+import type {ReportFile} from "util/ajax/shared-type/report";
 import type {ReportPageStore} from "./type";
 
 class ReportPage extends PageContext<ReportPageStore> {

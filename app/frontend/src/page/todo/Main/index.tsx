@@ -3,7 +3,7 @@ import {type Accessor, For, Show} from "solid-js";
 import {todoPage} from "page/todo/context";
 import type {JSX} from "@solidjs/web";
 import type {Section} from "page/todo/type";
-import type {Card} from "util/ajax/shared-type";
+import type {Card} from "util/ajax/shared-type/todo";
 import "./index.css";
 
 const TITLES: Record<Section, string> = {pending: "Pending", ongoing: "Ongoing", reviewing: "Reviewing"};

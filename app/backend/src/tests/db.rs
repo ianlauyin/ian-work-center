@@ -1,10 +1,10 @@
 use crate::db::Db;
-use crate::db::log::EventQuery;
 use crate::db::log::Filter;
 use crate::db::log::events_sql;
 use crate::db::todo;
-use crate::db::todo::Card;
-use crate::db::todo::Lists;
+use crate::shared_type::log::EventQuery;
+use crate::shared_type::todo::Card;
+use crate::shared_type::todo::Lists;
 
 #[tokio::test]
 async fn replace_todo_keeps_the_section_and_the_order_of_each_card() {

@@ -17,8 +17,8 @@
 ## Ajax files
 
 - `app/frontend/src/util/ajax/api/` has one service file for each feature file in `app/backend/src/router/api/`, with the same name. An ajax function has the name `{file}{handler}Ajax`.
-- `app/frontend/src/util/ajax/shared-type.ts` has the types of the backend: `Card`, `Lists`, `Repo`, `ReportFile`, and `EventQuery`. Each type has the same name and the same fields as the backend struct.
-- The response of `GET /log/events` is `EventsResponse` in the two files `log.rs` and `log.ts`. `LogEvent` in `shared-type.ts` is a type alias for an object with unknown keys, because PostgreSQL makes the JSON of an event. `ian-lint` does not compare it.
+- `app/frontend/src/util/ajax/shared-type/` has the same files as `app/backend/src/shared_type/`: `log.ts`, `report.ts`, and `todo.ts`. Each type has the same name and the same fields as the backend struct.
+- The response of `GET /log/events` is `EventsResponse` in the two files `log.rs` and `log.ts`. An event is an object with unknown keys, because PostgreSQL makes its JSON. `ian-lint` does not compare it. The app names that type `LogEvent`, in `util/log-event.ts`.
 - `app/frontend/src/util/ajax/error-message.ts` has the `ErrorMessage` enum, with one value for each constant in `app/backend/src/error_message.rs`. The app shows the message of an error as it is.
 
 ## Tests

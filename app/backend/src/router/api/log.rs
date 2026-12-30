@@ -12,9 +12,9 @@ use ian_framework_rs::exception::Exception;
 use ian_framework_rs::http::error_code;
 
 use crate::db::log;
-use crate::db::log::EventQuery;
 use crate::error_message;
 use crate::router::state::AppState;
+use crate::shared_type::log::EventQuery;
 
 pub(super) fn log() -> Router<AppState> {
     Router::new().route("/log/servers", get(servers)).route("/log/apps", get(apps)).route("/log/events", get(events))

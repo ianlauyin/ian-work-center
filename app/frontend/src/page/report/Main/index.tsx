@@ -3,7 +3,7 @@ import {For} from "solid-js";
 import {reportPage} from "page/report/context";
 import {reportPath, reportTree} from "util/report";
 import type {JSX} from "@solidjs/web";
-import type {Repo} from "util/ajax/shared-type";
+import type {Repo} from "util/ajax/shared-type/report";
 import type {ReportNode} from "util/report";
 import "./index.css";
 

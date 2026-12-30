@@ -1,6 +1,6 @@
 import {Module} from "ian-framework-fe";
 import {todoCardsAjax, todoReplaceCardsAjax} from "util/ajax/api/todo";
-import type {Lists} from "util/ajax/shared-type";
+import type {Lists} from "util/ajax/shared-type/todo";
 import type {TodoStore} from "./type";
 
 export class TodoModule extends Module<TodoStore, "todo"> {

@@ -4,6 +4,7 @@ mod env;
 mod error_message;
 mod report;
 pub(crate) mod router;
+mod shared_type;
 
 #[cfg(test)]
 mod tests;

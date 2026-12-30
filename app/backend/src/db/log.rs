@@ -18,6 +18,7 @@ use crate::db;
 use crate::env::ENV_FILE;
 use crate::env::LOG_SERVERS_FILE;
 use crate::error_message;
+use crate::shared_type::log::EventQuery;
 
 pub(crate) const PAGE_SIZE: i64 = 100;
 
@@ -28,16 +29,6 @@ const APPS: &str = "WITH RECURSIVE t AS (
 ) SELECT app FROM t WHERE app IS NOT NULL";
 
 const SORTS: [&str; 5] = ["ts", "action", "latency_ms", "level", "error_message"];
-
-#[derive(Deserialize)]
-pub(crate) struct EventQuery {
-    pub(crate) server: String,
-    pub(crate) app: String,
-    pub(crate) page: i64,
-    pub(crate) sort: String,
-    pub(crate) desc: bool,
-    pub(crate) filters: String,
-}
 
 #[derive(Deserialize)]
 pub(crate) struct Filter {

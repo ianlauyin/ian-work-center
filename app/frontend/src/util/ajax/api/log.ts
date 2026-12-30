@@ -1,9 +1,9 @@
 import {ajax} from "ian-framework-fe";
-import type {EventQuery, LogEvent} from "util/ajax/shared-type";
+import type {EventQuery} from "util/ajax/shared-type/log";
 
 interface EventsResponse {
     total: number;
-    events: LogEvent[];
+    events: Record<string, unknown>[];
 }
 
 export function logServersAjax(): Promise<string[]> {

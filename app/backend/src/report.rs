@@ -4,27 +4,13 @@ use std::io::Read as _;
 use std::path::Path;
 use std::time::UNIX_EPOCH;
 
-use serde::Serialize;
 use serde_json::Value;
 
 use crate::config;
 use crate::env::PROJECTS_FILE;
 use crate::env::REPORT_DIR;
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct Repo {
-    name: String,
-    files: Vec<ReportFile>,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct ReportFile {
-    path: String,
-    title: String,
-    updated: u64,
-}
+use crate::shared_type::report::Repo;
+use crate::shared_type::report::ReportFile;
 
 pub(crate) fn dirs() -> Vec<(String, String)> {
     let projects: Value = fs::read_to_string(PROJECTS_FILE).ok().and_then(|text| serde_json::from_str(&text).ok()).unwrap_or_default();
