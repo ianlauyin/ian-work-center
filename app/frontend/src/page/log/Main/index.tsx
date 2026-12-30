@@ -1,9 +1,10 @@
 import {moduleState} from "ian-framework-fe";
 import {createSignal, For} from "solid-js";
 import {logPage} from "page/log/context";
-import {cellText, filterFields, type LogEvent, PAGE_SIZE, pageCount} from "util/log-event";
+import {cellText, filterFields, PAGE_SIZE, pageCount} from "util/log-event";
 import type {JSX} from "@solidjs/web";
 import type {LogFilter} from "page/log/type";
+import type {LogEvent} from "util/ajax/shared-type";
 import "./index.css";
 
 const COLUMNS = ["ts", "action", "latency_ms", "level", "context", "extra", "error_message"];

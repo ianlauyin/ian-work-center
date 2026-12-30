@@ -1,3 +1,5 @@
+import type {LogEvent} from "util/ajax/shared-type";
+
 const HIDDEN_FIELDS = ["id"];
 const MAP_FIELDS = ["context", "extra"];
 const LAST_FIELD = "error_message";
@@ -26,8 +28,6 @@ export interface LogColumn {
     label: string;
     key: string;
 }
-
-export type LogEvent = Record<string, unknown>;
 
 export function logColumns(events: LogEvent[]): LogColumn[] {
     const fields = new Set<string>();

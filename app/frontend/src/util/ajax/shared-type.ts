@@ -21,6 +21,8 @@ export interface Repo {
     files: ReportFile[];
 }
 
+export type LogEvent = Record<string, unknown>;
+
 export interface EventQuery {
     server: string;
     app: string;

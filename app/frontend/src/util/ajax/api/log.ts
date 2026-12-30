@@ -1,6 +1,5 @@
 import {ajax} from "ian-framework-fe";
-import type {EventQuery} from "util/ajax/shared-type";
-import type {LogEvent} from "util/log-event";
+import type {EventQuery, LogEvent} from "util/ajax/shared-type";
 
 interface EventsResponse {
     total: number;

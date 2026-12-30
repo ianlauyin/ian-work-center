@@ -2,15 +2,18 @@ use axum::Json;
 use axum::Router;
 use axum::extract::Query;
 use axum::extract::State;
-use axum::http::header::CONTENT_TYPE;
-use axum::response::IntoResponse;
 use axum::routing::get;
 use serde::Deserialize;
+use serde::Serialize;
+use serde_json::value::RawValue;
 
+use ian_framework_rs::exception;
 use ian_framework_rs::exception::Exception;
+use ian_framework_rs::http::error_code;
 
 use crate::db::log;
 use crate::db::log::EventQuery;
+use crate::error_message;
 use crate::router::state::AppState;
 
 pub(super) fn log() -> Router<AppState> {
@@ -30,7 +33,15 @@ async fn apps(State(state): State<AppState>, Query(request): Query<AppsRequest>)
     log::apps(&state.log_servers, &request.server).await.map(Json)
 }
 
-async fn events(State(state): State<AppState>, Query(query): Query<EventQuery>) -> Result<impl IntoResponse, Exception> {
-    let events = log::events(&state.log_servers, &query).await?;
-    Ok(([(CONTENT_TYPE, "application/json")], events))
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct EventsResponse {
+    total: i64,
+    events: Box<RawValue>,
+}
+
+async fn events(State(state): State<AppState>, Query(query): Query<EventQuery>) -> Result<Json<EventsResponse>, Exception> {
+    let text = log::events(&state.log_servers, &query).await?;
+    let events = serde_json::from_str(&text).map_err(|err| exception!(code = error_code::BAD_GATEWAY, error_message::DATABASE_FAILED, source = err))?;
+    Ok(Json(events))
 }

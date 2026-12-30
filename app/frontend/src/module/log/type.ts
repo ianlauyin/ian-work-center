@@ -1,4 +1,4 @@
-import type {LogEvent} from "util/log-event";
+import type {LogEvent} from "util/ajax/shared-type";
 
 export interface LogStore {
     servers: string[];
